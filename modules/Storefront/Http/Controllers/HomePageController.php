@@ -7,7 +7,7 @@ use App\Http\Controllers\Controller;
 // use Modules\Product\Models\ProductBrand;
 use Modules\Product\Models\Product;
 // use Modules\Product\Http\Resources\BrandResource;
-use Modules\Product\Http\Resources\ProductHomePageResource;
+use Modules\Product\Http\Resources\ProductShopPageResource;
 
 class HomePageController extends Controller
 {
