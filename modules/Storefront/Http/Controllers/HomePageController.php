@@ -28,8 +28,8 @@ class HomePageController extends Controller
 
         return inertia('storefront/home/Index', [
             // 'brands' => BrandResource::collection($brands),
-            'new_arrivals' => ProductHomePageResource::collection($new_arrivals)->resolve(),
-            'most_popular' => ProductHomePageResource::collection($most_popular)->resolve()
+            'new_arrivals' => ProductShopPageResource::collection($new_arrivals)->resolve(),
+            'most_popular' => ProductShopPageResource::collection($most_popular)->resolve()
         ]);
     }
 
