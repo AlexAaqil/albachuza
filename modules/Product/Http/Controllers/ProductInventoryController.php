@@ -54,7 +54,7 @@ class ProductInventoryController extends Controller
             }
         }
 
-        $products = $query->with(['images', 'category', 'brand'])->orderBySellable()->paginate(100);
+        $products = $query->with(['images', 'category', 'brand'])->orderBySellable()->orderBy('name')->paginate(100);
 
         // Get summary stats
         $stats = [
