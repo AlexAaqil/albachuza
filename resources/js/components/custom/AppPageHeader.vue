@@ -7,6 +7,7 @@ import Input from '@/components/ui/input/Input.vue';
 
 interface Props {
     resourceName: string;
+    description?: string;
     createUrl?: string;
     createLabel?: string;
     searchPlaceholder?: string;
@@ -19,6 +20,7 @@ interface Emits {
 }
 
 const props = withDefaults(defineProps<Props>(), {
+    description: '',
     createUrl: '',
     createLabel: 'New',
     searchPlaceholder: 'Search...',
@@ -50,6 +52,9 @@ watch(
     <div class="AppPageHeader mb-4 grid gap-4 md:gap-6 lg:grid-cols-3">
         <div class="info">
             <h1 class="font-semibold">{{ resourceName }}</h1>
+            <p v-if="description" class="text-sm text-muted-foreground mt-1">
+                {{ description }}
+            </p>
         </div>
 
         <div class="search lg:flex lg:justify-center">
