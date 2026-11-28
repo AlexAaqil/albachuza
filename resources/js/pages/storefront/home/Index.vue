@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import ProductGrid from '@/pages/storefront/components/ProductGrid.vue';
+import ProductCardSingleImage from '@/pages/storefront/components/ProductCardSingleImage.vue';
 // import Brands from './Brands.vue';
 
 interface Brand {
@@ -27,7 +27,7 @@ defineProps<Props>();
 			<div class="container-fluid grid lg:grid-cols-12 gap-8">
 				<div class="content lg:col-span-7 space-y-4">
 					<h1 class="title font-bold text-l-text lg:text-xl-text uppercase">Walk with confidence. <br> Step in Style.</h1>
-					<div class="actions mt-8 bg-amber-400 font-bold py-4 px-8 inline-block rounded-sm">
+					<div class="actions mt-8 bg-amber-400 text-gray-900 font-extrabold py-4 px-8 inline-block rounded-sm">
 						<Link href="/shop">Start Shopping</Link>
 					</div>
 				</div>
@@ -63,13 +63,27 @@ defineProps<Props>();
 			/>
 		</section>
 
-		<section class="MostPopular mb-15">
-			<ProductGrid 
-				title="Most Popular" 
-				:products="most_popular"
-				:columns="4"
-				class="MostPopular"
-			/>
+		<!-- Products Grid -->
+		<section class="MostPopular">
+			<div class="container-fluid">
+				<div class="products-wrapper grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
+					<ProductCardSingleImage
+						v-for="product in most_popular" 
+						:key="product.id" 
+						:product="product"
+					/>
+				</div>
+			</div>
+		</section>
+
+		<section class="MoreButton my-15">
+			<div class="container-fluid">
+				<div class="action__btn flex justify-center items-center">
+					<Link href="/shop" class="inline-block py-4 px-8 bg-amber-400 text-gray-900 font-extrabold rounded-sm">
+						View Collection
+					</Link>
+				</div>
+			</div>
 		</section>
 	</div>
 </template>

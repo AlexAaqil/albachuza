@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import { Link } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import { usePriceFormatter } from '@/composables/usePriceFormatter';
 import type { Product } from '@/types/product';
 import AddToCartButton from '../../components/AddToCartButton.vue';
 import ProductCardSingleImage from '../../components/ProductCardSingleImage.vue';
+import { ArrowLeft } from '@lucide/vue';
 
 const {formatPrice} = usePriceFormatter();
 
@@ -27,7 +29,18 @@ const selectImage = (index: number) => {
 </script>
 
 <template>
-    <div class="product-details-page space-y-15 lg:pb-15">
+    <div class="product-details-page lg:pb-15">
+        <div class="container-fluid pt-4">
+            <Link
+                href="/shop"
+                class="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded"
+                aria-label="Back to shop"
+            >
+                <ArrowLeft class="w-4 h-4" />
+                Back to Shop
+            </Link>
+        </div>
+
         <div class="container-fluid product-details-wrapper grid lg:grid-cols-2 gap-8">
             <div class="images-wrapper flex flex-col gap-1 items-center w-full lg:h-[85dvh]">
                 <!-- Main Image Display -->
@@ -45,8 +58,8 @@ const selectImage = (index: number) => {
                         :alt="product.data.name"
                         class="main-image w-full h-full object-contain"
                     />
-                    <div v-else class="no-image-placeholder text-black">
-                        No Image Available
+                    <div v-else class="no-image-placeholder w-[94dvw] h-100 flex justify-center items-center">
+                        <p class="text-background font-bold">No available images</p>
                     </div>
                 </div>
 
@@ -76,11 +89,11 @@ const selectImage = (index: number) => {
                         <span class="text-muted-foreground w-20">SKU</span>
                         <span class="">: {{ product.data.sku }}</span>
                     </p>
-                    <p class="flex text-body-label-text">
+                    <p v-if="product.data.brand_name !== 'Unbranded'" class="flex text-body-label-text">
                         <span class="text-muted-foreground w-20">Brand</span>
                         <span class="">: {{ product.data.brand_name }}</span>
                     </p>
-                    <p class="flex text-body-label-text">
+                    <p v-if="product.data.category_name !== 'Uncategorized'" class="flex text-body-label-text">
                         <span class="text-muted-foreground w-20">Category</span>
                         <span class="">: {{ product.data.category_name }}</span>
                     </p>
