@@ -54,15 +54,15 @@ class ProductInventoryController extends Controller
             }
         }
 
-        $products = $query->with(['images', 'category', 'brand'])->orderBy('name')->paginate(20);
+        $products = $query->with(['images', 'category', 'brand'])->orderBySellable()->paginate(20);
 
         // Get summary stats
         $stats = [
-            'total_products' => Product::count(),
+            'total_products' => Product::sellable()->count(),
             'low_stock_count' => $this->inventoryService->getLowStockProducts()->count(),
             'out_of_stock_count' => $this->inventoryService->getOutOfStockProducts()->count(),
             'total_value' => Product::query()
-                ->where('track_inventory', true)
+                ->sellable()
                 ->sum(DB::raw('current_stock * cost_price')),
         ];
 

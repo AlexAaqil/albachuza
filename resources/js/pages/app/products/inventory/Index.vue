@@ -256,7 +256,7 @@ const isOutOfStock = (product: Product): boolean => {
                     <TableRow 
                         v-for="product in products.data" :key="product.id"
                         :class="{
-                            'bg-red-50 border-l-4 border-red-500 hover:bg-red-100' : isOutOfStock(product),
+                            'bg-red-50 text-red-900 border-l-4 border-red-500 hover:bg-red-100' : isOutOfStock(product),
                         }"
                     >
                         <TableCell class="font-medium max-w-75 truncate">{{ product.name }}</TableCell>
@@ -296,6 +296,9 @@ const isOutOfStock = (product: Product): boolean => {
                                     :href="productInventoryRoutes.history({product: product.uuid})"
                                     class="btn-sm btn-outline"
                                     v-if="product.track_inventory"
+                                    :class="{
+                                        'text-red-900!' : isOutOfStock(product),
+                                    }"
                                 >
                                     History
                                 </Link>

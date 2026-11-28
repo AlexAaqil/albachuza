@@ -93,7 +93,7 @@ class Product extends Model
      */
     public function getThumbnailUrlAttribute(): string
     {
-        return $this->images->first()?->thumbnail_url ?? asset('assets/images/general/default-image.webp');
+        return $this->images->first()?->thumbnail_url ?? asset('assets/images/default-image.png');
     }
 
     /**
@@ -101,7 +101,7 @@ class Product extends Model
      */
     public function getCardImageUrlAttribute(): string
     {
-        return $this->images->first()?->card_url ?? asset('assets/images/general/default-image.webp');
+        return $this->images->first()?->card_url ?? asset('assets/images/default-image.png');
     }
 
     public function inventoryMovements(): HasMany
@@ -119,9 +119,7 @@ class Product extends Model
 
     public function scopeOrderBySellable(Builder $query): Builder
     {
-        return $query
-            ->orderByRaw('(track_inventory = true AND current_stock <= 0) ASC')
-            ->orderBy('name');
+        return $query->orderByRaw('(track_inventory = true AND current_stock <= 0) ASC');
     }
 
     public function scopeNewArrivals(Builder $query): Builder

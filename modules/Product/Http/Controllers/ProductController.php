@@ -29,17 +29,65 @@ class ProductController extends Controller
             $query->where('is_active', $request->status === 'active');
         }
 
-        $products = $query->orderBySellable()->paginate(50);
+        $sellableBaseQuery = clone $query;
+        // Stock status
+        if ($request->filled('stock_status')) {
+            match ($request->stock_status) {
+                'in_stock' => $query->where('track_inventory', true)->where('current_stock', '>', 0),
+                'low_stock' => $query->where('track_inventory', true)
+                    ->where('current_stock', '>', 0)
+                    ->whereColumn('current_stock', '<=', 'low_stock_threshold'),
+                'out_of_stock' => $query->where('track_inventory', true)->where('current_stock', '<=', 0),
+                'unlimited' => $query->where('track_inventory', false),
+                default => null, // unknown value: ignore
+            };
+        }
+
+        // Category
+        if ($request->filled('category_id')) {
+            $query->where('product_category_id', $request->category_id);
+        }
+
+        // Brand
+        if ($request->filled('brand_id')) {
+            $query->where('product_brand_id', $request->brand_id);
+        }
+
+        // Sort
+        $sort = $request->input('sort', 'name_asc');
+        $query->orderBySellable();
+        match ($sort) {
+            'oldest' => $query->orderBy('created_at'),
+            'latest' => $query->orderByDesc('created_at'),
+            'name_asc' => $query->orderBy('name'),
+            'name_desc' => $query->orderByDesc('name'),
+            'price_asc' => $query->orderBy('price'),
+            'price_desc' => $query->orderByDesc('price'),
+            default => $query->orderBy('name'),
+        };
+
+        // Stable tiebraker so pagination doesn't shuffle
+        $query->orderBy('id');
+        $products = $query->paginate(50);
 
         $duplicateIds = Product::duplicateIds();
+
+        $sellable_count = $sellableBaseQuery->sellable()->where('is_active', true)->count();
 
         return inertia('app/products/products/Index', [
             'products' => ProductIndexPageResource::collection($products),
             'filters' => [
                 'search' => $request->search,
                 'status' => $request->status,
+                'stock_status' => $request->stock_status,
+                'category_id' => $request->category_id,
+                'brand_id' => $request->brand_id,
+                'sort' => $request->sort,
             ],
             'duplicate_product_ids' => $duplicateIds,
+            'sellable_count' => $sellable_count,
+            'categories' => ProductCategory::select('id', 'name')->orderBy('name')->get(),
+            'brands' => ProductBrand::select('id', 'name')->orderBy('name')->get(),
         ]);
     }
 

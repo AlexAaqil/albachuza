@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { Link, router } from '@inertiajs/vue3';
+import type { RequestPayload } from '@inertiajs/core';
 import { Pencil, Trash2, Loader2, AlertCircle } from '@lucide/vue';
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 import AppPageHeader from '@/components/custom/AppPageHeader.vue';
 import DeleteConfirmationDialog from '@/components/custom/DeleteConfirmation.vue';
 import Pagination from '@/components/custom/Pagination.vue';
@@ -28,22 +29,114 @@ interface Props {
     filters: {
         search?: string;
         status?: string;
+        sort?: string;
+        stock_status?: string;
+        category_id?: string | number;
+        brand_id?: string | number;
     };
     duplicate_product_ids?: number[];
+    sellable_count: number;
+    categories: { id: number; name: string }[];
+    brands: { id: number; name: string }[];
 }
 
 const props = defineProps<Props>();
 
 const search = ref(props.filters?.search || '');
 
+interface LocalFilters {
+    sortBy: string;
+    status: string;
+    stock_status: string;
+    category_id: number | '';
+    brand_id: number | '';
+}
+
+const localFilters = ref<LocalFilters>({
+    sortBy: '',
+    status: '',
+    stock_status: '',
+    category_id: '',
+    brand_id: '',
+});
+
+const syncFromProps = () => {
+    localFilters.value = {
+        sortBy: props.filters.sort ?? '',
+        status: props.filters.status ?? '',
+        stock_status: props.filters.stock_status ?? '',
+        category_id: props.filters.category_id ? Number(props.filters.category_id) : '',
+        brand_id: props.filters.brand_id ? Number(props.filters.brand_id) : '',
+    };
+    search.value = props.filters.search ?? '';
+};
+
+syncFromProps();
+
+watch(
+    () => props.filters,
+    () => syncFromProps(),
+    { deep: true },
+);
+
+const buildPayload = (searchValue: string): RequestPayload => {
+    const raw = {
+        search: searchValue.trim(),
+        sort: localFilters.value.sortBy,
+        status: localFilters.value.status,
+        stock_status: localFilters.value.stock_status,
+        category_id: localFilters.value.category_id,
+        brand_id: localFilters.value.brand_id,
+    };
+
+    return Object.fromEntries(
+        Object.entries(raw).filter(([k, v]) => {
+            if (v === '' || v === null || v === undefined) return false;
+            if (k === 'sort' && v === 'name_asc') return false;
+            return true;
+        }),
+    ) as RequestPayload;
+};
+
 const handleSearch = (value: string) => {
-    router.get(productRoutes.index().url, {
-        search: value,
-    }, {
+    router.get(productRoutes.index().url, buildPayload(value), {
         preserveState: true,
         replace: true,
     });
 };
+
+const applyFilters = () => {
+    router.get(productRoutes.index().url, buildPayload(search.value), {
+        preserveState: true,
+        replace: true,
+    });
+};
+
+const clearFilters = () => {
+    localFilters.value = {
+        sortBy: '',
+        status: '',
+        stock_status: '',
+        category_id: '',
+        brand_id: '',
+    };
+    search.value = '';
+    router.get(productRoutes.index().url, {}, {
+        preserveState: true,
+        replace: true,
+    });
+};
+
+const hasActiveFilters = computed(() => {
+    return !!(
+        search.value.trim() ||
+        localFilters.value.status ||
+        localFilters.value.stock_status ||
+        localFilters.value.category_id ||
+        localFilters.value.brand_id ||
+        (localFilters.value.sortBy && localFilters.value.sortBy !== 'name_asc')
+    );
+});
 
 const toggling = ref<{ id: number; attribute: string } | null>(null);
 
@@ -80,8 +173,6 @@ const getDisplayRange = computed(() => {
 
     return { start, end, total };
 });
-
-const hasActiveFilters = computed(() => !!search.value);
 
 const toggleAttribute = async (product: Product, attribute: 'is_featured' | 'is_new' | 'is_active' | 'track_inventory') => {
     const currentValue = product[attribute];
@@ -144,18 +235,6 @@ const isLoading = (product: Product, attribute: string) => {
     return toggling.value?.id === product.id && toggling.value?.attribute === attribute;
 };
 
-// const truncateDescription = (text: string, maxLength: number = 60): string => {
-//     if (!text) {
-//         return '-';
-//     }
-
-//     if (text.length <= maxLength) {
-//         return text;
-//     }
-
-//     return text.substring(0, maxLength) + '...';
-// };
-
 // A product is out of stock only if it tracks inventory AND has none left.
 // Untracked products are always "in stock".
 const isOutOfStock = (product: Product): boolean => {
@@ -168,12 +247,56 @@ const isOutOfStock = (product: Product): boolean => {
     
     <AppPageHeader
         resourceName="Products"
+        :description="`${products.meta.total} Products. ${sellable_count} In Stock.`"
         v-model="search"
         search-placeholder="Search by name, sku or barcode..."
         create-url="/products/create"
         create-label="Product"
         @search="handleSearch"
     />
+
+    <div class="filters grid grid-cols-2 gap-4 lg:grid-cols-6">
+    <!-- Sort -->
+        <select v-model="localFilters.sortBy" @change="applyFilters" class="border border-border p-2 rounded-sm">
+            <option value="">Name</option>
+            <option value="name_asc">Name A–Z</option>
+            <option value="name_desc">Name Z–A</option>
+            <option value="latest">Latest</option>
+            <option value="oldest">Oldest</option>
+            <option value="price_asc">Price ↑</option>
+            <option value="price_desc">Price ↓</option>
+        </select>
+
+        <!-- Status -->
+        <select v-model="localFilters.status" @change="applyFilters" class="border border-border p-2 rounded-sm">
+            <option value="">All statuses</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+        </select>
+
+        <!-- Stock -->
+        <select v-model="localFilters.stock_status" @change="applyFilters" class="border border-border p-2 rounded-sm">
+            <option value="">All stock</option>
+            <option value="in_stock">In stock</option>
+            <option value="low_stock">Low stock</option>
+            <option value="out_of_stock">Out of stock</option>
+            <option value="unlimited">Unlimited</option>
+        </select>
+
+        <!-- Category -->
+        <select v-model="localFilters.category_id" @change="applyFilters" class="border border-border p-2 rounded-sm">
+            <option value="">All categories</option>
+            <option v-for="c in categories" :key="c.id" :value="c.id">{{ c.name }}</option>
+        </select>
+
+        <!-- Brand -->
+        <select v-model="localFilters.brand_id" @change="applyFilters" class="border border-border p-2 rounded-sm">
+            <option value="">All brands</option>
+            <option v-for="b in brands" :key="b.id" :value="b.id">{{ b.name }}</option>
+        </select>
+
+        <button v-if="hasActiveFilters" @click="clearFilters" class="clear-filters bg-red-600 text-white font-medium p-2 rounded-sm">Clear</button>
+    </div>
 
     <!-- Duplicate warning banner -->
     <div v-if="duplicateCount > 0" class="duplicate-warning-banner mb-4">
