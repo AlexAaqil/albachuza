@@ -104,7 +104,7 @@ onBeforeUnmount(() => {
 
 <template>
     <div>
-        <div class="grid grid-cols-3 md:grid-cols-5 gap-3">
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
             <div
                 v-for="(item, index) in items"
                 :key="item.id ?? item.preview"
