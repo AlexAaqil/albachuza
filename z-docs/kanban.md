@@ -6,13 +6,16 @@ General
 ✅ Contact page
 
 ❌ Enable swiping through images on product cards with multiple images.
-❌ Ensure cashier side works properly.
+❌ Ensure cashier dashboard shows correct stats.
+❌ Ensure cashier cannot see the buying price of a product.
 ❌ Ensure the orders table columns for delivery details snapshots are renamed from shipping to delivery
 ❌ Add a filter for price and shoe size in shop page.
-❌ Add filters on the products page for: all products, sellable, out of stock, date added
-❌ Add functionality to sort by latest added first.
+✅ Add filters on the products page for: all products, sellable, out of stock, date added
+✅ Add functionality to sort by latest added first.
 ❌ Queue image optimization to avoid waiting for a whole minute for images to get optimized.
 ❌ Business journal to record import details or dates about the business.
+✅ Sort by sellable first on products inventory index page.
+❌ Orders should be easier to reference the shoe that was sold. (Like looking at an order should directly show which products were sold - add SKU to easily identify a shoe).
 
 Products
 
