@@ -5,8 +5,8 @@ General
 ✅ About page
 ✅ Contact page
 
-❌ Increase pagination limit for shoes on the admins page.
-❌ Show images in the inventory index page.
+✅ Increase pagination limit for shoes on the admins page.
+✅ Show images in the inventory index page.
 ❌ Add a way to easily add discounts on products when selling or create orders page instead of having to change prices in the products edit page.
 ❌ Enable swiping through images on product cards with multiple images.
 ❌ Ensure cashier dashboard shows correct stats.
