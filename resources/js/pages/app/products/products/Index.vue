@@ -358,7 +358,7 @@ const isOutOfStock = (product: Product): boolean => {
                         </div>
                     </div>
 
-                    <div class="meta__row grid grid-cols-2 items-center gap-2">
+                    <div class="meta__row grid items-center gap-2">
                         <span class="product_sku text-xs text-gray-500 normal-case tracking-wider">
                             Sku: {{ product.sku }}
                         </span>
@@ -367,8 +367,12 @@ const isOutOfStock = (product: Product): boolean => {
                             Size: {{ product.measurement }}
                         </span>
 
-                        <span class="category__name text-xs text-gray-500 normal-case tracking-wider truncate">
-                            {{ product.category_name }}
+                        <span class="category__name text-xs text-gray-500 normal-case tracking-wider truncate" :class="product.category_name === 'Uncategorized' ? 'text-red-600' : ''">
+                            Category: {{ product.category_name }}
+                        </span>
+
+                        <span class="category__name text-xs text-gray-500 normal-case tracking-wider truncate" :class="product.brand_name === 'Unbranded' ? 'text-red-600' : ''">
+                            Brand: {{ product.brand_name }}
                         </span>
 
                         <div class="stock__count flex items-center gap-1">
@@ -378,7 +382,7 @@ const isOutOfStock = (product: Product): boolean => {
                                 product.current_stock > 0 ? 'bg-yellow-500' : 'bg-red-500'
                             ]"></span>
                             <span class="text-xs text-gray-500">
-                                {{ product.current_stock }}
+                                Stock: {{ product.current_stock }}
                             </span>
                         </div>
                     </div>
@@ -487,9 +491,15 @@ const isOutOfStock = (product: Product): boolean => {
                         <span>{{ formatPrice(product.price) }}</span>
                         <span class="text-sm text-muted-foreground"> ({{ formatPrice(product.cost_price) }})</span>
                     </TableCell>
-                    <TableCell :class="{'font-bold text-red-600' : isOutOfStock(product)}">{{ product.current_stock }}</TableCell>
-                    <TableCell :class="product.measurement === null ? 'text-red-600' : ''">{{ product.measurement ?? '-' }}</TableCell>
-                    <TableCell>{{ product.category_name }}</TableCell>
+                    <TableCell :class="{'font-bold text-red-600' : isOutOfStock(product)}">
+                        {{ product.current_stock }}
+                    </TableCell>
+                    <TableCell :class="product.measurement === null ? 'text-red-600' : ''">
+                        {{ product.measurement ?? '-' }}
+                    </TableCell>
+                    <TableCell :class="product.category_name === 'Uncategorized' ? 'text-red-600' : ''">
+                        {{ product.category_name }}
+                    </TableCell>
                     <TableCell class="tags min-w-50 w-45">
                         <div class="tags-wrapper flex flex-wrap gap-4">
                             <!-- Featured -->
