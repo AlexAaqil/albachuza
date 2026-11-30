@@ -9,6 +9,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import productInventoryRoutes from '@/routes/products-inventory';
 import type { Product } from '@/types/product';
 import ProductsNav from '../components/ProductsNav.vue';
+import { usePriceFormatter } from '@/composables/usePriceFormatter';
+
+const { formatPrice } = usePriceFormatter();
 
 const props = defineProps<{
     products: { data: Product[]; meta: any };
@@ -100,7 +103,7 @@ const isOutOfStock = (product: Product): boolean => {
             </div>
 
             <div class="filters-bar">
-                <select v-model="stockStatusFilter" class="status-filter">
+                <select v-model="stockStatusFilter" class="status-filter border border-border p-2 rounded-sm">
                     <option value="">All Status</option>
                     <option value="in_stock">In Stock</option>
                     <option value="low_stock">Low Stock</option>
@@ -159,51 +162,53 @@ const isOutOfStock = (product: Product): boolean => {
                 class="border border-border rounded-lg p-4 bg-card shadow-sm"
                 :class="{ 'bg-red-50 border-red-400': isOutOfStock(product) }"
             >
-                <div class="flex items-start justify-between mb-3">
-                    <div>
+                <div class="inventory__card space-y-4">
+                    <div class="inventory__card-header">
                         <p class="text-xs text-muted-foreground">
                             #{{ (products.meta.current_page - 1) * products.meta.per_page + index + 1 }}
                         </p>
-                        <p class="font-semibold text-base">{{ product.name }}</p>
                     </div>
-                    <div class="flex items-center gap-2">
-                        
+
+                    <div class="inventory__card-body">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="image aspect-square w-full bg-amber-100 rounded-lg outline outline-amber-400">
+                                <img :src="product.thumbnail_url" :alt="product.slug">
+                            </div>
+
+                            <div class="card-info space-y-1">
+                                <p>{{ product.name }}</p>
+                                <div class="price">
+                                    Ksh. {{ formatPrice(product.price) }}
+                                    <span class="text-sm text-muted-foreground">
+                                        ({{ formatPrice(product.cost_price) }})
+                                    </span>
+                                </div>
+
+                                <div class="status flex justify-between items-center">
+                                    <span class="text-sm text-muted-foreground">Status:</span>
+                                    <span class="inline-flex rounded-full text-xs font-medium text-right" :class="product.stock_badge_class">
+                                        <component :is="getStockIcon(product)" class="w-3 h-3" />
+                                        {{ product.stock_status }}
+                                    </span>
+                                </div>
+
+                                <div class="stock flex justify-between items-center">
+                                    <span class="text-sm text-muted-foreground">Current Stock:</span>
+                                    <span class="font-medium text-right text-xs" :class="{ 'font-bold text-red-600': product.current_stock === 0 }">
+                                        {{ product.track_inventory ? product.current_stock : '∞' }}
+                                    </span>
+                                </div>
+
+                                <div class="stock_threshold flex justify-between items-center">
+                                    <span class="text-sm text-muted-foreground">Low Threshold:</span>
+                                    <span class="font-medium text-right text-xs">{{ product.low_stock_threshold }}</span>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <div class="space-y-1.5 text-sm mb-3">
-                    <div class="flex justify-between">
-                        <span class="text-muted-foreground">Status:</span>
-                        <span class="inline-flex rounded-full text-xs font-medium text-right" :class="product.stock_badge_class">
-                            <component :is="getStockIcon(product)" class="w-3 h-3" />
-                            {{ product.stock_status }}
-                        </span>
-                    </div>
-
-                    <div class="flex justify-between">
-                        <span class="text-muted-foreground">Current Stock:</span>
-                        <span class="font-medium text-right" :class="{ 'font-bold text-red-600': product.current_stock === 0 }">
-                            {{ product.track_inventory ? product.current_stock : '∞' }}
-                        </span>
-                    </div>
-
-                    <div class="flex justify-between">
-                        <span class="text-muted-foreground">Low Stock Threshold:</span>
-                        <span class="font-medium text-right">{{ product.low_stock_threshold }}</span>
-                    </div>
-
-                    <div class="flex justify-between">
-                        <span class="text-muted-foreground">Cost Price:</span>
-                        <span class="font-medium text-right">{{ formatCurrency(product.cost_price) }}</span>
-                    </div>
-
-                    <div class="flex justify-between">
-                        <span class="text-muted-foreground">Cost Price:</span>
-                        <span class="font-medium text-right">{{ formatCurrency(product.price) }}</span>
-                    </div>
-                </div>
-
-                <div class="flex flex-wrap gap-2 pt-3 border-t border-border">
+                <div class="flex flex-wrap gap-2 pt-3 mt-4 border-t border-border">
                     <Link 
                         :href="productInventoryRoutes.create({product: product.uuid})"
                         class="px-3 py-1 text-sm rounded-md transition bg-blue-600 text-white hover:bg-blue-700"
@@ -241,6 +246,8 @@ const isOutOfStock = (product: Product): boolean => {
             <Table>
                 <TableHeader>
                     <TableRow>
+                        <TableHead class="id">#</TableHead>
+                        <TableHead>Image</TableHead>
                         <TableHead>Product</TableHead>
                         <TableHead>SKU</TableHead>
                         <TableHead>Status</TableHead>
@@ -254,11 +261,20 @@ const isOutOfStock = (product: Product): boolean => {
 
                 <TableBody>
                     <TableRow 
-                        v-for="product in products.data" :key="product.id"
+                        v-for="(product, index) in products.data" 
+                        :key="product.id"
                         :class="{
                             'bg-red-50 text-red-900 border-l-4 border-red-500 hover:bg-red-100' : isOutOfStock(product),
                         }"
                     >
+                        <TableCell class="id">
+                            {{ (products.meta.current_page - 1) * products.meta.per_page + index + 1 }}
+                        </TableCell>
+                        <TableCell class="w-20">
+                            <div class="image aspect-square w-full bg-amber-100 rounded-lg outline outline-amber-400">
+                                <img :src="product.thumbnail_url" :alt="product.name">
+                            </div>
+                        </TableCell>
                         <TableCell class="font-medium max-w-75 truncate">{{ product.name }}</TableCell>
                         <TableCell class="text-sm text-gray-500">{{ product.sku || 'N/A' }}</TableCell>
                         <TableCell>

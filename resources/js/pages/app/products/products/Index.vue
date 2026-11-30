@@ -462,7 +462,9 @@ const isOutOfStock = (product: Product): boolean => {
                         {{ (products.meta.current_page - 1) * products.meta.per_page + index + 1 }}
                     </TableCell>
                     <TableCell class="w-20">
-                        <img :src="product.thumbnail_url" :alt="product.slug">
+                        <div class="image aspect-square w-full bg-amber-100 rounded-lg outline outline-amber-400">
+                            <img :src="product.thumbnail_url" :alt="product.name">
+                        </div>
                     </TableCell>
                     <TableCell class="max-w-30 overflow-hidden text-ellipsis cursor-help" :title="product.name">
                         {{ product.name }}
