@@ -26,7 +26,13 @@ class ProductController extends Controller
             ->search($request->search);
 
         if ($request->filled('status')) {
-            $query->where('is_active', $request->status === 'active');
+            match ($request->status) {
+                'active' => $query->where('is_active', true),
+                'inactive' => $query->where('is_active', false),
+                'new' => $query->where('is_new', true),
+                'featured' => $query->where('is_featured', true),
+                default => null,
+            };
         }
 
         $sellableBaseQuery = clone $query;

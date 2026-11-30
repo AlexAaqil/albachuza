@@ -214,14 +214,14 @@ const getTagClasses = (type: string, value: boolean) => {
     const baseClasses = 'px-1 py-0.5 text-xs font-medium rounded-sm transition-all duration-200 cursor-pointer select-none';
     
     if (!value) {
-        return `${baseClasses} bg-gray-100 text-gray-400 hover:bg-gray-200`;
+        return `${baseClasses} bg-gray-100 text-gray-900 hover:bg-gray-200`;
     }
     
     switch (type) {
         case 'is_featured':
-            return `${baseClasses} bg-yellow-400 text-yellow-900 hover:bg-yellow-500`;
+            return `${baseClasses} bg-yellow-400 text-gray-900 hover:bg-yellow-500`;
         case 'is_new':
-            return `${baseClasses} bg-green-500 text-white hover:bg-green-600`;
+            return `${baseClasses} bg-green-400 text-gray-900 hover:bg-green-600`;
         case 'is_active':
             return `${baseClasses} bg-blue-500 text-white hover:bg-blue-600`;
         case 'track_inventory':
@@ -272,6 +272,8 @@ const isOutOfStock = (product: Product): boolean => {
             <option value="">All statuses</option>
             <option value="active">Active</option>
             <option value="inactive">Inactive</option>
+            <option value="new">New</option>
+            <option value="featured">Featured</option>
         </select>
 
         <!-- Stock -->
