@@ -287,7 +287,7 @@ const rightNavItems: NavItem[] = [
                             class="toggle-theme p-2 rounded-md hover:bg-accent"
                             title="Toggle theme"
                         >
-                            <Sun v-if="appearance === 'light'" class="icon sun-icon w-5 h-5" />
+                            <Sun v-if="appearance === 'dark'" class="icon sun-icon w-5 h-5" />
                             <Moon v-else class="icon moon-icon w-5 h-5" />
                         </button>
 
