@@ -28,7 +28,7 @@ defineProps<Props>();
 				<div class="content lg:col-span-7 space-y-4">
 					<h1 class="title font-bold text-l-text lg:text-xl-text uppercase">Walk with confidence. <br> Step in Style.</h1>
 					<div class="actions mt-8 bg-amber-400 text-gray-900 font-extrabold py-4 px-8 inline-block rounded-sm">
-						<Link href="/shop">Start Shopping</Link>
+						<Link href="/shop">View Collection</Link>
 					</div>
 				</div>
 
