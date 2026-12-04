@@ -449,7 +449,7 @@ const isOutOfStock = (product: Product): boolean => {
                     <TableHead>Price (Ksh)</TableHead>
                     <TableHead>Inventory</TableHead>
                     <TableHead>Size</TableHead>
-                    <TableHead>Category</TableHead>
+                    <TableHead>Category | Brand</TableHead>
                     <TableHead class="tags">Tags</TableHead>
                     <TableHead class="actions">Actions</TableHead>
                 </TableRow>
@@ -499,8 +499,11 @@ const isOutOfStock = (product: Product): boolean => {
                     <TableCell :class="product.measurement === null ? 'text-red-600' : ''">
                         {{ product.measurement ?? '-' }}
                     </TableCell>
-                    <TableCell :class="product.category_name === 'Uncategorized' ? 'text-red-600' : ''">
-                        {{ product.category_name }}
+                    <TableCell :class="{
+                        'category text-red-600' : product.category_name === 'Uncategorized',
+                        'branding text-red-600' : product.brand_name === 'Unbranded'
+                    }">
+                        {{ product.category_name }} | {{ product.brand_name }}
                     </TableCell>
                     <TableCell class="tags min-w-50 w-45">
                         <div class="tags-wrapper flex flex-wrap gap-4">
