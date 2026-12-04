@@ -97,6 +97,14 @@ class ProductController extends Controller
         ]);
     }
 
+    public function create()
+    {
+        return inertia('app/products/products/Create', [
+            'product_categories' => ProductCategory::select('id', 'name')->orderBy('name')->get(),
+            'product_brands' => ProductBrand::select('id', 'name')->orderBy('name')->get(),
+        ]);
+    }
+
     public function store(ProductRequest $request)
     {
         $validated_data = $request->validated();
