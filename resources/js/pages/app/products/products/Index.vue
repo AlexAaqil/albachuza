@@ -499,11 +499,8 @@ const isOutOfStock = (product: Product): boolean => {
                     <TableCell :class="product.measurement === null ? 'text-red-600' : ''">
                         {{ product.measurement ?? '-' }}
                     </TableCell>
-                    <TableCell :class="{
-                        'category text-red-600' : product.category_name === 'Uncategorized',
-                        'branding text-red-600' : product.brand_name === 'Unbranded'
-                    }">
-                        {{ product.category_name }} | {{ product.brand_name }}
+                    <TableCell>
+                        <span :class="product.category_name === 'Uncategorized' ? 'text-red-600' : ''">{{ product.category_name }}</span> | <span :class="product.brand_name === 'Unbranded' ? 'text-red-600' : ''">{{ product.brand_name }}</span>
                     </TableCell>
                     <TableCell class="tags min-w-50 w-45">
                         <div class="tags-wrapper flex flex-wrap gap-4">
