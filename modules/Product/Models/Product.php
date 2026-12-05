@@ -111,15 +111,31 @@ class Product extends Model
 
     public function scopeSellable(Builder $query): Builder
     {
-        return $query->where(function (Builder $q) {
-            $q->where('track_inventory', false)
-                ->orWhere('current_stock', '>', 0);
-        });
+        return $query->where('is_active', true)
+            ->where(function (Builder $q) {
+                $q->where('track_inventory', false)
+                    ->orWhere('current_stock', '>', 0);
+            });
     }
 
     public function scopeOrderBySellable(Builder $query): Builder
     {
         return $query->orderByRaw('(track_inventory = true AND current_stock <= 0) ASC');
+    }
+
+    public function scopeLowStock(Builder $query): Builder
+    {
+        return $query->where('is_active', true)
+            ->where('track_inventory', true)
+            ->where('current_stock', '>', 0)
+            ->whereColumn('current_stock', '<=', 'low_stock_threshold');
+    }
+
+    public function scopeOutOfStock(Builder $query): Builder
+    {
+        return $query->where('is_active', true)
+            ->where('track_inventory', true)
+            ->where('current_stock', '<=', 0);
     }
 
     public function scopeNewArrivals(Builder $query): Builder

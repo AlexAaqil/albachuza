@@ -63,7 +63,11 @@ class ProductInventoryController extends Controller
             'out_of_stock_count' => $this->inventoryService->getOutOfStockProducts()->count(),
             'total_value' => Product::query()
                 ->sellable()
+                ->where('track_inventory', true)
                 ->sum(DB::raw('current_stock * cost_price')),
+            'total_units' => Product::sellable()
+                ->where('track_inventory', true)
+                ->sum('current_stock'),
         ];
 
         return inertia('app/products/inventory/Index', [

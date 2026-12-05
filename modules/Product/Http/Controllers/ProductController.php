@@ -78,7 +78,11 @@ class ProductController extends Controller
 
         $duplicateIds = Product::duplicateIds();
 
-        $sellable_count = $sellableBaseQuery->sellable()->where('is_active', true)->count();
+        $sellable_count = $sellableBaseQuery->sellable()->count();
+
+        $total_units = Product::sellable()
+            ->where('track_inventory', true)
+            ->sum('current_stock');
 
         return inertia('app/products/products/Index', [
             'products' => ProductIndexPageResource::collection($products),
@@ -92,6 +96,7 @@ class ProductController extends Controller
             ],
             'duplicate_product_ids' => $duplicateIds,
             'sellable_count' => $sellable_count,
+            'total_units' => $total_units,
             'categories' => ProductCategory::select('id', 'name')->orderBy('name')->get(),
             'brands' => ProductBrand::select('id', 'name')->orderBy('name')->get(),
         ]);

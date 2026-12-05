@@ -17,6 +17,7 @@ const props = defineProps<{
     products: { data: Product[]; meta: any };
     stats: {
         total_products: number;
+        total_units: number;
         low_stock_count: number;
         out_of_stock_count: number;
         total_value: number;
@@ -120,7 +121,7 @@ const isOutOfStock = (product: Product): boolean => {
                 </div>
                 <div class="info">
                     <div class="value text-2xl font-bold">{{ stats.total_products }}</div>
-                    <div class="label text-sm text-muted-foreground">Total Products</div>
+                    <div class="label text-sm text-muted-foreground">Total Products & {{ stats.total_units }} Units</div>
                 </div>
             </div>
 

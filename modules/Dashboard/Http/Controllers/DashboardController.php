@@ -159,6 +159,9 @@ class DashboardController extends Controller
             'total_admins'            => User::where('role', '=', UserRoles::ADMIN)->count(),
             'total_cashiers'          => User::where('role', '=', UserRoles::CASHIER)->count(),
             'total_products'          => Product::sellable()->count(),
+            'total_units' => Product::sellable()
+                ->where('track_inventory', true)
+                ->sum('current_stock'),
             'total_product_categories'=> ProductCategory::count(),
             'total_product_brands'=> ProductBrand::count(),
             'total_orders'            => Order::count(),
@@ -184,8 +187,7 @@ class DashboardController extends Controller
                 ],
                 'needs_attention' => $counts['orders_need_attention'],
                 'low_stock_count' => Product::query()
-                    ->where('is_active', true)->where('track_inventory', true)
-                    ->whereColumn('current_stock', '<=', 'low_stock_threshold')
+                    ->lowStock()
                     ->count(),
             ],
 

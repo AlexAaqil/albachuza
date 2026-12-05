@@ -36,6 +36,7 @@ interface Props {
     };
     duplicate_product_ids?: number[];
     sellable_count: number;
+    total_units: number;
     categories: { id: number; name: string }[];
     brands: { id: number; name: string }[];
 }
@@ -247,7 +248,7 @@ const isOutOfStock = (product: Product): boolean => {
     
     <AppPageHeader
         resourceName="Products"
-        :description="`${products.meta.total} Products. ${sellable_count} In Stock.`"
+        :description="`${products.meta.total} Products. ${sellable_count} In Stock. ${total_units} Units.`"
         v-model="search"
         search-placeholder="Search by name, sku or barcode..."
         create-url="/products/create"

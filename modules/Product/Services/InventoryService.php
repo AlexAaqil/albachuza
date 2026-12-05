@@ -158,10 +158,8 @@ class InventoryService
     public function getLowStockProducts()
     {
         return Product::query()
-            ->where('track_inventory', true)
-            ->where('current_stock', '<=', DB::raw('low_stock_threshold'))
-            ->where('current_stock', '>', 0)
-            ->orderBy('current_stock', 'asc')
+            ->lowStock()
+            ->orderBy('current_stock')
             ->get();
     }
 
@@ -171,9 +169,8 @@ class InventoryService
     public function getOutOfStockProducts()
     {
         return Product::query()
-            ->where('track_inventory', true)
-            ->where('current_stock', '<=', 0)
-            ->orderBy('name', 'asc')
+            ->outOfStock()
+            ->orderBy('name')
             ->get();
     }
 
