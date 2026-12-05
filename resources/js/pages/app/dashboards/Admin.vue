@@ -65,6 +65,7 @@ interface Stats {
         total_cashiers: number;
         total_products: number;
         total_product_categories: number;
+        total_product_brands: number;
         total_orders: number;
         orders_need_attention: number;
         delivery_locations: number;
@@ -395,7 +396,7 @@ const fmtPct = (n: number | null) =>
                 <DashboardStat :stat="stats.counts.total_products" label="Products">
                     <template #extras>
                         <span class="text-sm text-muted-foreground">
-                            {{ stats.counts.total_product_categories }} Categories
+                            {{ stats.counts.total_product_categories }} Categories & {{ stats.counts.total_product_brands }} Brands
                         </span>
                     </template>
                 </DashboardStat>

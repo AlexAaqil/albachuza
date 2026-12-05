@@ -19,6 +19,7 @@ use Modules\Order\Models\Order;
 use Modules\Payment\Models\Payment;
 use Modules\Product\Models\Product;
 use Modules\Product\Models\ProductCategory;
+use Modules\Product\Models\ProductBrand;
 use Modules\User\Enums\UserRoles;
 use Modules\User\Models\User;
 
@@ -157,8 +158,9 @@ class DashboardController extends Controller
             'total_users'             => User::where('role', '!=', UserRoles::SUPER_ADMIN)->count(),
             'total_admins'            => User::where('role', '=', UserRoles::ADMIN)->count(),
             'total_cashiers'          => User::where('role', '=', UserRoles::CASHIER)->count(),
-            'total_products'          => Product::count(),
+            'total_products'          => Product::sellable()->count(),
             'total_product_categories'=> ProductCategory::count(),
+            'total_product_brands'=> ProductBrand::count(),
             'total_orders'            => Order::count(),
             'orders_need_attention'   => Order::needsAttention()->count(),
             'delivery_locations' => 0, // TODO: Add delivery locations count
