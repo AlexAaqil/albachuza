@@ -74,7 +74,7 @@ class ProductController extends Controller
 
         // Stable tiebraker so pagination doesn't shuffle
         $query->orderBy('id');
-        $products = $query->paginate(100);
+        $products = $query->paginate(150);
 
         $duplicateIds = Product::duplicateIds();
 
