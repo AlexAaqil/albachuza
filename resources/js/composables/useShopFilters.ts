@@ -21,8 +21,8 @@ export function useShopFilters(initial: Partial<ShopFiltersState> = {}) {
         max_price: initial.max_price != null ? Number(initial.max_price) : null,
     });
 
-    const toQuery = () => {
-        const q: Record<string, unknown> = {};
+    const toQuery = (): Record<string, string | number | string[]> => {
+        const q: Record<string, string | number | string[]> = {};
         if (filters.search) q.search = filters.search;
         if (filters.category) q.category = filters.category;
         if (filters.brand.length) q.brand = filters.brand;
