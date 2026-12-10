@@ -178,8 +178,8 @@ const selectedBrandNames = computed(() =>
         <Teleport to="body">
             <div v-if="showMobileFilters" class="fixed inset-0 z-60 flex lg:hidden">
                 <div class="absolute inset-0 bg-black/40" @click="showMobileFilters = false" />
-                <div class="relative ml-auto w-80 max-w-full h-full bg-white p-4 overflow-y-auto">
-                    <button class="mb-4 text-sm underline" @click="showMobileFilters = false">
+                <div class="relative ml-auto w-80 max-w-full h-full bg-foreground dark:bg-white p-4 overflow-y-auto">
+                    <button class="mb-4 text-sm underline text-background" @click="showMobileFilters = false">
                         Close
                     </button>
                     <ShopFilters
