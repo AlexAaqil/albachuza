@@ -69,7 +69,7 @@ const selectedBrandNames = computed(() =>
 <template>
     <div class="container-fluid">
         <!-- Search -->
-        <div class="search lg:w-[30dvw] lg:mx-auto py-2 mb-8">
+        <div class="search lg:w-[30dvw] lg:mx-auto py-2 mb-4 lg:mb-8">
             <Input
                 v-model="filters.search"
                 type="text"
@@ -176,7 +176,7 @@ const selectedBrandNames = computed(() =>
 
         <!-- Mobile slide-over -->
         <Teleport to="body">
-            <div v-if="showMobileFilters" class="fixed inset-0 z-50 flex lg:hidden">
+            <div v-if="showMobileFilters" class="fixed inset-0 z-60 flex lg:hidden">
                 <div class="absolute inset-0 bg-black/40" @click="showMobileFilters = false" />
                 <div class="relative ml-auto w-80 max-w-full h-full bg-white p-4 overflow-y-auto">
                     <button class="mb-4 text-sm underline" @click="showMobileFilters = false">

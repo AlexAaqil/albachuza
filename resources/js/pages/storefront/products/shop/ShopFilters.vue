@@ -100,13 +100,13 @@ const activeCount = computed(
 </script>
 
 <template>
-    <aside class="space-y-6">
+    <aside class="space-y-6 text-background">
         <div class="flex items-center justify-between">
             <h2 class="font-semibold text-lg">Filters</h2>
             <button
                 v-if="activeCount"
                 @click="emit('clear')"
-                class="text-sm text-gray-500 underline hover:text-gray-700"
+                class="text-sm text-muted-foreground underline hover:text-background"
             >
                 Clear ({{ activeCount }})
             </button>
@@ -119,27 +119,27 @@ const activeCount = computed(
                 <label
                     v-for="c in categories"
                     :key="c.id"
-                    class="flex items-center gap-2 text-sm cursor-pointer hover:text-gray-900"
+                    class="flex items-center gap-2 text-sm cursor-pointer text-background/80 hover:text-background"
                 >
                     <input
                         type="radio"
                         name="category"
                         :checked="filters.category === c.slug"
                         @change="setCategory(c.slug)"
-                        class="accent-gray-900"
+                        class="accent-primary"
                     />
                     {{ c.name }}
                 </label>
                 <label
                     v-if="filters.category"
-                    class="flex items-center gap-2 text-sm cursor-pointer text-gray-500 hover:text-gray-700"
+                    class="flex items-center gap-2 text-sm cursor-pointer text-muted-foreground hover:text-background"
                 >
                     <input
                         type="radio"
                         name="category"
                         :checked="!filters.category"
                         @change="filters.category = ''"
-                        class="accent-gray-900"
+                        class="accent-primary"
                     />
                     All categories
                 </label>
@@ -153,17 +153,17 @@ const activeCount = computed(
                 <label
                     v-for="b in brands"
                     :key="b.id"
-                    class="flex items-center gap-2 text-sm cursor-pointer hover:text-gray-900"
+                    class="flex items-center gap-2 text-sm cursor-pointer text-background/80 hover:text-background"
                 >
                     <input
                         type="checkbox"
                         :checked="filters.brand.includes(String(b.id))"
                         @change="toggleBrand(b.id)"
-                        class="accent-gray-900"
+                        class="accent-primary"
                     />
                     {{ b.name }}
                 </label>
-                <p v-if="!brands.length" class="text-xs text-gray-400">No brands available</p>
+                <p v-if="!brands.length" class="text-xs text-muted-foreground">No brands available</p>
             </div>
         </details>
 
@@ -180,8 +180,8 @@ const activeCount = computed(
                     :class="[
                         'px-2.5 py-1 rounded-full text-xs border transition',
                         isPresetActive(p)
-                            ? 'bg-gray-900 text-white border-gray-900'
-                            : 'bg-white text-gray-700 border-gray-300 hover:border-gray-500'
+                            ? 'bg-background text-foreground border-primary'
+                            : 'bg-transparent text-background/80 border-border hover:border-ring hover:text-background'
                     ]"
                 >
                     {{ p.label }}
@@ -195,19 +195,19 @@ const activeCount = computed(
                     @change="onMinChange"
                     :min="priceRange.min"
                     :max="priceRange.max"
-                    class="w-full rounded-md border-gray-300 px-2 py-1 text-sm"
+                    class="w-full rounded-md border border-input bg-background text-background px-2 py-1 text-sm placeholder:text-muted-foreground"
                 />
-                <span class="text-gray-400">–</span>
+                <span class="text-muted-foreground">–</span>
                 <input
                     type="number"
                     v-model.number="maxDisplay"
                     @change="onMaxChange"
                     :min="priceRange.min"
                     :max="priceRange.max"
-                    class="w-full rounded-md border-gray-300 px-2 py-1 text-sm"
+                    class="w-full rounded-md border border-input bg-background text-background px-2 py-1 text-sm placeholder:text-muted-foreground"
                 />
             </div>
-            <p class="text-xs text-gray-400 mt-1">
+            <p class="text-xs text-muted-foreground mt-1">
                 Range: {{ priceRange.min.toLocaleString() }} – {{ priceRange.max.toLocaleString() }}
             </p>
         </details>
