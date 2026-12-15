@@ -13,7 +13,8 @@ General
 ❌ Ensure cashier cannot see the buying price of a product.
 ❌ Queue image optimization to avoid waiting for a whole minute for images to get optimized.
 ❌ Ensure the orders table columns for delivery details snapshots are renamed from shipping to delivery
-❌ Add a filter for price and shoe size in shop page.
+✅ Add a filter for brands, categories and price in the shop page.
+❌ Add a filter for shoe size in the shop page.
 ❌ Orders should be easier to reference the shoe that was sold. (Like looking at an order should directly show which products were sold - add SKU to easily identify a shoe).
 ❌ Business journal to record import details or dates about the business.
 ✅ Add filters on the products page for: all products, sellable, out of stock, date added
