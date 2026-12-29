@@ -23,7 +23,15 @@ class CreatePosOrderAction
         // The service will compute this too, but the action needs it
         $subtotal = collect($validated['cart_items'])->sum(fn ($item) => $item['price'] * ($item['quantity'] ?? 1));
 
-        $totalSellingPrice = $subtotal + (float) $validated['delivery_cost'];
+        $deliveryCost = (float) $validated['delivery_cost'];
+
+        // Collective discount, clamped so it can never make the total negative.
+        $discount = min(
+            (float) ($validated['discount'] ?? 0),
+            $subtotal + $deliveryCost
+        );
+
+        $totalSellingPrice = max(0, $subtotal + $deliveryCost - $discount);
         $totalPaid = collect($validated['payments'])->sum('amount');
         $isFullyPaid = $totalPaid >= $totalSellingPrice;
 
@@ -56,6 +64,8 @@ class CreatePosOrderAction
 
             'cart_items' => $validated['cart_items'],
             'payments'   => $validated['payments'],
+
+            'discount' => $discount,
 
             'user_id' => $validated['user_id'] ?? null,
 

@@ -34,13 +34,17 @@ class OrderRequest extends FormRequest
             'area' => 'nullable|string|max:255',
             'address' => 'nullable|string|max:255',
             'delivery_cost' => 'required|numeric|min:0',
+            'discount' => 'nullable|numeric|min:0',
+
             'payments' => 'required|array|min:1',
             'payments.*.amount' => 'required|numeric|min:0',
             'payments.*.method' => 'required|string|in:mpesa,cash',
+
             'cart_items' => 'required|array|min:1',
             'cart_items.*.id' => 'required|exists:products,id',
             'cart_items.*.price' => 'required|numeric|min:0',
             'cart_items.*.quantity' => 'required|numeric|min:1',
+            
             'user_id' => 'nullable|integer|exists:users,id',
         ];
     }

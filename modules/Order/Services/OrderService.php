@@ -31,6 +31,7 @@ class OrderService
      *   delivery: array{method: string, cost: float, location: string, area: string, address: string, status: string},
      *   cart_items: array<int, array{id: int, price: float, quantity: int}>,
      *   payments: array<int, array{method: string, amount: float}>,
+     *   discount?: float,
      *   user_id: ?int,
      *   initial_order_status: string,
      *   deduct_inventory: bool,
@@ -40,16 +41,24 @@ class OrderService
     {
         return DB::transaction(function () use ($data, $actor) {
             // --- CALCULATE TOTALS ---
-            $subtotal = collect($data['cart_items'])
-                ->sum(fn ($item) => $item['price'] * ($item['quantity'] ?? 1));
+            // Fetch all products for this order once, keyed by id
+            $product_ids = collect($data['cart_items'])->pluck('id')->unique();
+            $products   = Product::whereIn('id', $product_ids)->get()->keyBy('id');
 
+            $subtotal = 0;
             $total_cost_price = 0;
             foreach ($data['cart_items'] as $item) {
-                $product = Product::find($item['id']);
-                $total_cost_price += ($product->cost_price ?? 0) * ($item['quantity'] ?? 1);
+                $product = $products[$item['id']] ?? null;
+                $quantity = $item['quantity'] ?? 1;
+                $subtotal += $item['price'] * $quantity;
+                $total_cost_price += ($product?->cost_price ?? 0) * $quantity;
             }
 
-            $total_selling_price = $subtotal + $data['delivery']['cost'];
+            $delivery_cost = (float) $data['delivery']['cost'];
+            $discount = min((float) ($data['discount'] ?? 0), $subtotal + $data['delivery']['cost']);
+
+            $total_selling_price = max(0, $subtotal + $data['delivery']['cost'] - $discount);
+
             $total_paid = collect($data['payments'])->sum('amount');
 
             // --- CREATE THE ORDER ---
@@ -59,7 +68,8 @@ class OrderService
                 'order_status' => $data['initial_order_status'],
 
                 'subtotal' => $subtotal,
-                'shipping_cost' => $data['delivery']['cost'],
+                'shipping_cost' => $delivery_cost,
+                'discount' => $discount,
                 'total_selling_price' => $total_selling_price,
                 'total_cost_price' => $total_cost_price,
                 'amount_paid' => $total_paid,

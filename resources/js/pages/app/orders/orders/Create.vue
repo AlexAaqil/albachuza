@@ -27,6 +27,7 @@ interface RecentOrder {
 
 interface CartItemPayload extends Product {
     quantity: number;
+    catalog_price: number;
 }
 
 const { formatPrice } = usePriceFormatter();
@@ -50,6 +51,7 @@ const statusClass = (status: string) => statusClasses[status] ?? 'bg-gray-100 te
 
 // --- STATE ---
 const cart = ref<CartItemPayload[]>([]);
+const discount = ref<number>(0);
 
 // --- INERTIA FORM ---
 const form = useForm({
@@ -64,6 +66,7 @@ const form = useForm({
     address: 'shop',
     delivery_cost: 0,
     amount_paid: 0,
+    discount: 0,
     payments: [{ amount: 0, method: 'mpesa' }],
     cart_items: [] as CartItemPayload[], 
 });
@@ -73,7 +76,9 @@ const subtotal = computed(() => cart.value.reduce((sum, item) => sum + (item.pri
 
 const totalItemsCount = computed(() => cart.value.reduce((sum, item) => sum + item.quantity, 0));
 
-const total = computed(() => subtotal.value);
+const total = computed(() =>
+    Math.max(0, subtotal.value - Number(discount.value || 0))
+);
 
 // --- CUSTOMER LOOKUP BY PHONE ---
 const lookupLoading = ref(false);
@@ -130,7 +135,7 @@ const addToCart = (product: Product) => {
     if (existing) {
         existing.quantity += 1;
     } else {
-        cart.value.push({ ...product, quantity: 1 });
+        cart.value.push({ ...product, quantity: 1, catalog_price: product.price });
     }
 };
 
@@ -174,6 +179,7 @@ const submitOrder = () => {
         quantity: item.quantity,
     }));
     form.payments = payments.value;
+    form.discount = Number(discount.value || 0);
 
     form.post(orderRoutes.store.url(), {
         preserveScroll: true,
@@ -181,6 +187,7 @@ const submitOrder = () => {
             // Reset state after success
             cart.value = [];
             payments.value = [{amount: 0, method: 'mpesa'}];
+            discount.value = 0;
             form.amount_paid = payments.value.reduce((s, p) => s + Number(p.amount || 0), 0);
             form.reset(); 
             form.customer_name = 'Walk-in';
@@ -255,50 +262,85 @@ onUnmounted(() => {
     window.removeEventListener('keydown', handleKeydown);
     clearInterval(interval);
 });
+
+watch([subtotal, discount], () => {
+    if (discount.value > subtotal.value) {
+        discount.value = subtotal.value;
+    }
+});
 </script>
 
 <template>
     <Head title="POS - New Order" />
 
-    <div class="pos-wrapper grid lg:grid-cols-2 gap-8 p-4 bg-background text-foreground overflow-hidden">
-        <div class="products-wrapper overflow-y-auto pr-4 h-[75dvh] rounded-lg">
-            <div class="flex items-center justify-between mb-4 gap-3">
-                <h2 class="text-xl font-bold">Select Products</h2>
-                <span class="text-xs text-gray-500">
-                    {{ filteredProducts.length }} 
-                    {{ filteredProducts.length === 1 ? 'product' : 'products' }}
-                </span>
-            </div>
+    <section class="pos__header">
+        <div class="flex items-center justify-between mb-2 gap-3">
+            <h2 class="text-xl font-bold">Select Products</h2>
+            <span class="text-xs text-gray-500">
+                {{ filteredProducts.length }} 
+                {{ filteredProducts.length === 1 ? 'product' : 'products' }}
+            </span>
+        </div>
 
-            <!-- Search Input -->
-            <div class="relative mb-4">
-                <Input
-                    v-model="searchQuery"
-                    type="text"
-                    placeholder="Search by name, SKU, or category... (press / to focus)"
-                    class="pl-9"
-                    @keydown.esc="searchQuery = ''"
-                />
-                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">
-                    <Search class="w-4 h-4" />
-                </span>
-                <button
-                    v-if="searchQuery"
-                    type="button"
-                    class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-sm"
-                    @click="searchQuery = ''"
-                    aria-label="Clear search"
-                >
-                    ✕
-                </button>
-            </div>
+        <!-- Search Input -->
+        <div class="relative mb-4">
+            <Input
+                v-model="searchQuery"
+                type="text"
+                placeholder="Search by name, SKU, or category... (press / to focus)"
+                class="pl-9"
+                @keydown.esc="searchQuery = ''"
+            />
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">
+                <Search class="w-4 h-4" />
+            </span>
+            <button
+                v-if="searchQuery"
+                type="button"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-sm"
+                @click="searchQuery = ''"
+                aria-label="Clear search"
+            >
+                ✕
+            </button>
+        </div>
+    </section>
 
-            <div class="grid grid-cols-2 lg:grid-cols-3 gap-4">
+    <section class="pos-wrapper grid lg:grid-cols-2 gap-8 p-2 bg-gray-100 text-foreground overflow-hidden">
+        <div class="products-wrapper overflow-y-auto pr-4 h-[60dvh] rounded-lg">
+            <div class="grid grid-cols-2 lg:grid-cols-3 gap-x-2 gap-y-4">
                 <div 
                     v-for="product in filteredProducts" 
                     :key="product.id" 
-                    class="bg-background text-foreground p-3 rounded-lg shadow-sm border hover:shadow-md transition"
+                    class="relative bg-background text-foreground p-3 rounded-lg shadow-sm border hover:shadow-md hover:border-blue-400 transition cursor-pointer active:scale-[0.98] select-none"
+                    :class="cart.find(i => i.id === product.id)
+                    ? 'border-blue-500 ring-1 ring-blue-500'
+                    : 'hover:border-blue-400'"
+                    @click="addToCart(product)"
+                    role="button"
+                    tabindex="0"
+                    @keydown.enter.prevent="addToCart(product)"
+                    @keydown.space.prevent="addToCart(product)"
                 >
+                    <!-- Quantity badge — top-left -->
+                    <span
+                        v-if="cart.find(i => i.id === product.id)?.quantity"
+                        class="absolute top-1.5 left-1.5 z-10 min-w-6 h-6 px-1.5 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center shadow"
+                    >
+                        {{ cart.find(i => i.id === product.id)!.quantity }}
+                    </span>
+
+                    <!-- Remove from cart — top-right, only when in cart -->
+                    <button
+                        v-if="cart.find(i => i.id === product.id)"
+                        type="button"
+                        class="absolute top-1.5 right-1.5 z-10 h-6 w-6 rounded-full bg-destructive text-white text-xs font-bold flex items-center justify-center shadow hover:opacity-90"
+                        aria-label="Remove from cart"
+                        @click.stop="removeFromCart(product.id)"
+                    >
+                        ✕
+                    </button>
+                    
                     <div class="w-full h-32 overflow-hidden rounded mb-2 bg-gray-100">
                         <img :src="product.thumbnail_url" :alt="product.name" class="w-full h-full object-contain" />
                     </div>
@@ -306,20 +348,6 @@ onUnmounted(() => {
                     <div class="space-y-1">
                         <p class="font-semibold text-sm truncate">{{ product.name }}</p>
                         <p class="text-blue-600 font-bold text-sm">{{ formatPrice(product.price) }}</p>
-                        <Button 
-                            type="button" 
-                            size="sm"
-                            class="w-full bg-blue-800 hover:bg-blue-900 text-white"
-                            @click="addToCart(product)"
-                        >
-                            {{ cart.find(i => i.id === product.id) ? 'Add Another' : 'Add to Cart' }}
-                            <span 
-                                v-if="cart.find(i => i.id === product.id)?.quantity"
-                                class="text-white text-xs"
-                            >
-                                ( {{ cart.find(i => i.id === product.id)!.quantity }} )
-                            </span>
-                        </Button>
                     </div>
                 </div>
 
@@ -362,48 +390,53 @@ onUnmounted(() => {
             </h2>
             
             <!-- Cart Items List -->
-            <div class="cart-items space-y-2 min-h-25 max-h-50 overflow-y-auto mb-4 flex-1" v-if="cart.length > 0">
-                <div v-for="item in cart" :key="item.id" class="grid gap-2 lg:grid-cols-2 text-sm bg-background text-foreground p-2 rounded border">
-                    <div class="">
-                        <span class="font-medium truncate block">{{ item.name }}</span>
-                        <span class="text-gray-500 text-xs">{{ formatPrice(item.price) }} each</span>
-                    </div>
+            <div class="cart-items space-y-2 min-h-50 max-h-70 lg:max-h-80 overflow-y-auto mb-4 flex-1" v-if="cart.length > 0">
+                <div v-for="item in cart" :key="item.id" class="relative text-sm bg-background text-foreground p-2 rounded border">
+                    <Button @click="removeFromCart(item.id)" type="button" variant="destructive" size="icon" class="absolute top-1.5 right-1.5 h-6 w-6 rounded-full text-xs">✕</Button>
 
-                    <div class="quality_price flex gap-2 justify-between">
-                        <!-- Quantity Controls -->
-                        <div class="flex items-center gap-2">
-                            <Button 
-                                type="button" 
-                                variant="outline" 
-                                size="icon" 
-                                class="h-6 w-6 rounded-full text-xs"
-                                @click="decreaseQuantity(item.id)"
-                            >
-                                −
-                            </Button>
-                            <span class="w-6 text-center font-semibold">{{ item.quantity }}</span>
-                            <Button 
-                                type="button" 
-                                variant="outline" 
-                                size="icon" 
-                                class="h-6 w-6 rounded-full text-xs"
-                                @click="increaseQuantity(item.id)"
-                            >
-                                +
-                            </Button>
+                    <!-- Image -->
+                    <div class="product_info flex gap-3">
+                        <div class="w-16 h-16 shrink-0 overflow-hidden rounded bg-amber-200">
+                            <img
+                                :src="item.thumbnail_url"
+                                :alt="item.name"
+                                class="w-full h-full object-contain"
+                            />
                         </div>
 
-                        <div class="flex items-center gap-3 ml-3">
-                            <span class="font-bold w-20 text-right">{{ formatPrice(item.price * item.quantity) }}</span>
-                            <Button 
-                                type="button" 
-                                variant="destructive" 
-                                size="icon" 
-                                class="h-6 w-6 rounded-full text-xs"
-                                @click="removeFromCart(item.id)"
-                            >
-                                ✕
-                            </Button>
+                        <div class="flex-1 min-w-0">
+                            <span class="font-medium truncate block">{{ item.name }}</span>
+
+                            <div class="actions lg:flex gap-4">
+                                <!-- Quantity controls -->
+                                <div class="flex items-center gap-1">
+                                    <Button type="button" variant="outline" size="icon"
+                                            class="h-6 w-6 rounded-full text-xs"
+                                            @click="decreaseQuantity(item.id)">−</Button>
+                                    <span class="w-6 text-center font-semibold">{{ item.quantity }}</span>
+                                    <Button type="button" variant="outline" size="icon"
+                                            class="h-6 w-6 rounded-full text-xs"
+                                            @click="increaseQuantity(item.id)">+</Button>
+                                </div>
+
+                                <!-- Editable unit price -->
+                                <div class="flex items-center gap-2 mt-1">
+                                    <Input
+                                        v-model.number="item.price"
+                                        type="number"
+                                        step="100"
+                                        min="0"
+                                        class="h-7 w-50 text-xs"
+                                    />
+                                    <span
+                                        v-if="item.price !== item.catalog_price"
+                                        class="text-[10px] text-amber-600"
+                                        title="Catalog price"
+                                    >
+                                        was {{ formatPrice(item.catalog_price) }}
+                                    </span>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -477,17 +510,30 @@ onUnmounted(() => {
                     </Button>
                 </div>
 
+                <!-- Collective discount -->
+                <div class="space-y-1">
+                    <Label for="discount" class="text-xs">Discount</Label>
+                    <Input
+                        id="discount"
+                        v-model.number="discount"
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        placeholder="0.00"
+                    />
+                    <InputError :message="form.errors.discount" />
+                </div>
+
                 <!-- Summary -->
                 <div class="bg-background text-foreground p-3 rounded space-y-1">
                     <div class="flex justify-between text-sm">
                         <span>Subtotal</span><span>{{ formatPrice(subtotal) }}</span>
                     </div>
+                    <div v-if="discount > 0" class="flex justify-between text-sm text-red-600">
+                        <span>Discount</span><span>− {{ formatPrice(discount) }}</span>
+                    </div>
                     <div class="flex justify-between font-bold text-base border-t pt-1 mt-1">
                         <span>Total</span><span>{{ formatPrice(total) }}</span>
-                    </div>
-                    <div class="mt-2 pt-2 border-t text-xs text-gray-500">
-                        <p>Order: <span class="font-medium">Ready for Pickup</span></p>
-                        <p>Delivery: <span class="font-medium">Picked Up</span></p>
                     </div>
                 </div>
 
@@ -501,10 +547,10 @@ onUnmounted(() => {
                 </Button>
             </form>
         </div>
-    </div>
+    </section>
 
     <!-- Recent Orders -->
-    <div class="recent-orders border-t pt-4 mt-4">
+    <section class="recent-orders border-t pt-4 mt-4">
         <div class="flex items-center justify-between mb-3">
             <h3 class="font-semibold text-sm text-gray-700">
                 {{ can_view_all ? 'Recent Orders (All Users)' : 'Your Recent Orders' }}
@@ -559,5 +605,5 @@ onUnmounted(() => {
                 </div>
             </a>
         </div>
-    </div>
+    </section>
 </template>
