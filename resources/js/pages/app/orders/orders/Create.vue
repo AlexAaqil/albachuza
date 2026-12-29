@@ -307,7 +307,7 @@ watch([subtotal, discount], () => {
     </section>
 
     <section class="pos-wrapper grid lg:grid-cols-2 gap-8 p-2 bg-gray-100 text-foreground overflow-hidden">
-        <div class="products-wrapper overflow-y-auto pr-4 h-[60dvh] rounded-lg">
+        <div class="products-wrapper overflow-y-auto h-[60dvh] lg:h-0 min-h-full rounded-lg">
             <div class="grid grid-cols-2 lg:grid-cols-3 gap-x-2 gap-y-4">
                 <div 
                     v-for="product in filteredProducts" 
@@ -378,7 +378,7 @@ watch([subtotal, discount], () => {
             </div>
         </div>
 
-        <div class="cart-wrapper bg-background text-foreground p-6 rounded-lg shadow-lg h-full overflow-y-auto flex flex-col">
+        <div class="cart-wrapper self-start bg-background text-foreground p-6 rounded-lg shadow-lg overflow-y-auto flex flex-col">
             <h2 class="text-xl font-bold mb-4 border-b pb-2 flex items-center justify-between">
                 <span>Current Order</span>
                 <span 
