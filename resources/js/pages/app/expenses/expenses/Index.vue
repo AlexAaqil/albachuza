@@ -18,6 +18,7 @@ interface Expense {
     amount: number;
     expense_date_formatted: string;
     category_name: string;
+    payment_method: string;
 };
 
 interface Props {
@@ -92,7 +93,9 @@ const hasActiveFilters = computed(() => !!search.value);
                 <TableRow v-for="(expense, index) in expenses.data" :key="expense.id">
                     <TableCell class="id">{{ index + 1 }}</TableCell>
                     <TableCell>{{ expense.category_name }}</TableCell>
-                    <TableCell>{{ formatPrice(expense.amount) }}</TableCell>
+                    <TableCell class="flex gap-4">
+                        <span>{{ formatPrice(expense.amount) }} </span>
+                        <span class="font-semibold text-xs py-0.5 px-1 rounded bg-amber-50">{{ expense.payment_method }}</span></TableCell>
                     <TableCell>{{ expense.expense_date_formatted }}</TableCell>
                     <TableCell class="actions">
                         <div class="actions-wrapper">
