@@ -24,6 +24,7 @@ interface Category {
 
 defineProps<{
     categories: Category[];
+    paymentMethods: { value: string; label: string }[];
 }>();
 </script>
 
@@ -93,13 +94,13 @@ defineProps<{
                         </SelectTrigger>
                         <SelectContent>
                             <SelectGroup>
-                                <SelectItem value="mpesa">M-Pesa</SelectItem>
-                                <SelectItem value="cash">Cash</SelectItem>
-                                <SelectItem value="bank_transfer">Bank Transfer</SelectItem>
-                                <SelectItem value="paypal">PayPal</SelectItem>
-                                <SelectItem value="card">Card</SelectItem>
-                                <SelectItem value="cheque">Cheque</SelectItem>
-                                <SelectItem value="other">Other</SelectItem>
+                                <SelectItem
+                                    v-for="method in paymentMethods"
+                                    :key="method.value"
+                                    :value="method.value"
+                                >
+                                    {{ method.label }}
+                                </SelectItem>
                             </SelectGroup>
                         </SelectContent>
                     </Select>

@@ -4,6 +4,7 @@ namespace Modules\Expense\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Modules\Expense\Enums\PaymentMethodEnum;
 
 class ExpenseRequest extends FormRequest
 {
@@ -19,9 +20,7 @@ class ExpenseRequest extends FormRequest
             'description' => 'nullable|string|max:1000',
             'amount' => 'required|numeric|min:0.01',
             'expense_date' => 'required|date|before_or_equal:today',
-            'payment_method' => ['nullable', 'string', Rule::in([
-                'mpesa', 'cash', 'bank_transfer', 'paypal', 'card', 'cheque', 'other',
-            ])],
+            'payment_method' => ['nullable', 'string', Rule::in(PaymentMethodEnum::values())],
             'receipt_number' => 'nullable|string|max:100',
         ];
     }

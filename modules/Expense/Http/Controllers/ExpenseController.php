@@ -12,6 +12,7 @@ use Modules\Expense\Models\ExpenseCategory;
 use Modules\Expense\Http\Requests\ExpenseRequest;
 use Modules\Expense\Http\Resources\ExpenseResource;
 use Exception;
+use Modules\Expense\Enums\PaymentMethodEnum;
 
 class ExpenseController extends Controller
 {
@@ -71,6 +72,7 @@ class ExpenseController extends Controller
 
         return Inertia::render('app/expenses/expenses/Create', [
             'categories' => $categories,
+            'paymentMethods' => PaymentMethodEnum::options(),
         ]);
     }
 
