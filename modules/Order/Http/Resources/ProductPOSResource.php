@@ -22,6 +22,7 @@ class ProductPOSResource extends JsonResource
             'thumbnail_url' => $this->thumbnail_url,
             'cost_price' => $this->cost_price,
             'price' => $this->price,
+            'current_stock' => $this->current_stock,
         ];
     }
 }

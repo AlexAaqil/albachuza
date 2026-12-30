@@ -306,7 +306,7 @@ watch([subtotal, discount], () => {
         </div>
     </section>
 
-    <section class="pos-wrapper grid lg:grid-cols-2 gap-8 p-2 bg-gray-100 text-foreground overflow-hidden">
+    <section class="pos-wrapper grid lg:grid-cols-2 gap-8 p-2 bg-gray-100 dark:bg-gray-800 text-foreground overflow-hidden">
         <div class="products-wrapper overflow-y-auto h-[60dvh] lg:h-0 min-h-full rounded-lg">
             <div class="grid grid-cols-2 lg:grid-cols-3 gap-x-2 gap-y-4">
                 <div 
@@ -347,7 +347,10 @@ watch([subtotal, discount], () => {
 
                     <div class="space-y-1">
                         <p class="font-semibold text-sm truncate">{{ product.name }}</p>
-                        <p class="text-blue-600 font-bold text-sm">{{ formatPrice(product.price) }}</p>
+                        <p class="text-blue-600 font-bold text-sm flex justify-between">
+                            <span>{{ formatPrice(product.price) }}</span>
+                            <span class="text-xs">Stock: {{ product.current_stock }}</span>
+                        </p>
                     </div>
                 </div>
 
