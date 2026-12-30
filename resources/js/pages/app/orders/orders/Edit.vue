@@ -298,56 +298,58 @@ const submitDiscount = () => {
         <form @submit.prevent="submitForm">
             <input type="hidden" name="_method" value="PUT" />
 
-            <div class="inputs-group">
-                <Label for="sold_at">Sold At</Label>
-                <Input
-                    id="sold_at"
-                    type="datetime-local"
-                    v-model="form.sold_at"
-                />
-                <InputError :message="form.errors.sold_at" />
-            </div>
+            <div class="inputs-group-wrapper-3">
+                <div class="inputs-group">
+                    <Label for="sold_at">Sold At</Label>
+                    <Input
+                        id="sold_at"
+                        type="datetime-local"
+                        v-model="form.sold_at"
+                    />
+                    <InputError :message="form.errors.sold_at" />
+                </div>
 
-            <div class="inputs-group">
-                <Label for="order_status">Order Status</Label>
-                <Select v-model="form.order_status">
-                    <SelectTrigger class="w-full">
-                        <SelectValue placeholder="Select order status" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectGroup>
-                            <SelectItem 
-                                v-for="(label, value) in orderStatuses" 
-                                :key="value" 
-                                :value="value"
-                            >
-                                {{ label }}
-                            </SelectItem>
-                        </SelectGroup>
-                    </SelectContent>
-                </Select>
-                <InputError :message="form.errors.order_status" />
-            </div>
-            
-            <div class="inputs-group">
-                <Label for="delivery_status">Delivery Status</Label>
-                <Select v-model="form.delivery_status">
-                    <SelectTrigger class="w-full">
-                        <SelectValue placeholder="Select delivery status" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectGroup>
-                            <SelectItem 
-                                v-for="(label, value) in deliveryStatuses" 
-                                :key="value" 
-                                :value="value"
-                            >
-                                {{ label }}
-                            </SelectItem>
-                        </SelectGroup>
-                    </SelectContent>
-                </Select>
-                <InputError :message="form.errors.delivery_status" />
+                <div class="inputs-group">
+                    <Label for="order_status">Order Status</Label>
+                    <Select v-model="form.order_status">
+                        <SelectTrigger class="w-full">
+                            <SelectValue placeholder="Select order status" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectGroup>
+                                <SelectItem 
+                                    v-for="(label, value) in orderStatuses" 
+                                    :key="value" 
+                                    :value="value"
+                                >
+                                    {{ label }}
+                                </SelectItem>
+                            </SelectGroup>
+                        </SelectContent>
+                    </Select>
+                    <InputError :message="form.errors.order_status" />
+                </div>
+                
+                <div class="inputs-group">
+                    <Label for="delivery_status">Delivery Status</Label>
+                    <Select v-model="form.delivery_status">
+                        <SelectTrigger class="w-full">
+                            <SelectValue placeholder="Select delivery status" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectGroup>
+                                <SelectItem 
+                                    v-for="(label, value) in deliveryStatuses" 
+                                    :key="value" 
+                                    :value="value"
+                                >
+                                    {{ label }}
+                                </SelectItem>
+                            </SelectGroup>
+                        </SelectContent>
+                    </Select>
+                    <InputError :message="form.errors.delivery_status" />
+                </div>
             </div>
 
             <div class="inputs-group">
