@@ -95,7 +95,7 @@ const hasActiveFilters = computed(() => !!search.value);
                     <TableCell>{{ expense.category_name }}</TableCell>
                     <TableCell class="flex gap-4">
                         <span>{{ formatPrice(expense.amount) }} </span>
-                        <span class="font-semibold text-xs py-0.5 px-1 rounded bg-amber-50">{{ expense.payment_method_label }}</span></TableCell>
+                        <span class="font-semibold text-xs py-0.5 px-1 rounded bg-amber-50 dark:text-background">{{ expense.payment_method_label }}</span></TableCell>
                     <TableCell>{{ expense.expense_date_formatted }}</TableCell>
                     <TableCell class="actions">
                         <div class="actions-wrapper">
