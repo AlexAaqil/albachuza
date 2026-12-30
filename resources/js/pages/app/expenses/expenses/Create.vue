@@ -87,13 +87,22 @@ defineProps<{
             <div class="inputs-group-wrapper">
                 <div class="inputs-group">
                     <Label for="payment_method">Payment Method</Label>
-                    <Input
-                        id="payment_method"
-                        type="text"
-                        autocomplete="payment_method"
-                        name="payment_method"
-                        placeholder="Mpesa, PayPal, Bank Transfer"
-                    />
+                    <Select name="payment_method" defaultValue="mpesa">
+                        <SelectTrigger class="w-full">
+                            <SelectValue placeholder="Select payment method" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectGroup>
+                                <SelectItem value="mpesa">M-Pesa</SelectItem>
+                                <SelectItem value="cash">Cash</SelectItem>
+                                <SelectItem value="bank_transfer">Bank Transfer</SelectItem>
+                                <SelectItem value="paypal">PayPal</SelectItem>
+                                <SelectItem value="card">Card</SelectItem>
+                                <SelectItem value="cheque">Cheque</SelectItem>
+                                <SelectItem value="other">Other</SelectItem>
+                            </SelectGroup>
+                        </SelectContent>
+                    </Select>
                     <InputError :message="errors.payment_method" />
                 </div>
 
