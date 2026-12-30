@@ -45,6 +45,7 @@ interface Order {
     delivery_status: string;
     delivery_status_label: string;
     sold_at: string;
+    sold_at_input: string;
     order_items: OrderItem[];
     payments: Payment[];
     delivery_cost: number;
@@ -70,6 +71,7 @@ const form = useForm({
     order_status: props.order.data.order_status,
     delivery_status: props.order.data.delivery_status,
     notes: props.order.data.notes || '',
+    sold_at: props.order.data.sold_at_input,
     _method: 'PUT',
 });
 
@@ -295,6 +297,16 @@ const submitDiscount = () => {
 
         <form @submit.prevent="submitForm">
             <input type="hidden" name="_method" value="PUT" />
+
+            <div class="inputs-group">
+                <Label for="sold_at">Sold At</Label>
+                <Input
+                    id="sold_at"
+                    type="datetime-local"
+                    v-model="form.sold_at"
+                />
+                <InputError :message="form.errors.sold_at" />
+            </div>
 
             <div class="inputs-group">
                 <Label for="order_status">Order Status</Label>

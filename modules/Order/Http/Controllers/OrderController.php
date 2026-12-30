@@ -9,6 +9,7 @@ use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Exception;
+use Illuminate\Support\Carbon;
 use Modules\Order\Enums\DeliveryStatusEnum;
 use Modules\Order\Enums\OrderStatusEnum;
 use Modules\Order\Models\Order;
@@ -40,6 +41,7 @@ class OrderController extends Controller
             ->when($request->payment_status === 'unpaid', fn ($q) => $q->where('amount_paid', 0))
             ->when($request->payment_status === 'partially_paid', fn ($q) => $q->partiallyPaid())
             ->with(['user', 'createdBy', 'updatedBy'])
+            ->orderByDesc('sold_at')
             ->latest()
             ->paginate(50)
             ->withQueryString();
@@ -125,6 +127,7 @@ class OrderController extends Controller
             'delivery_status' => 'nullable|string|in:' . implode(',', DeliveryStatusEnum::values()),
             'notes' => 'nullable|string|max:1000',
             'metadata' => 'nullable|array',
+            'sold_at' => 'nullable|date'
         ]);
 
         if ($validated['order_status'] === 'completed' && ! $order->isFullyPaid()) {
@@ -152,6 +155,13 @@ class OrderController extends Controller
                     $validated['metadata'] ?? null,
                     Auth::id()
                 );
+            }
+
+            // Update sold_at if provided and different
+            if (! empty($validated['sold_at'])) {
+                $order->update([
+                    'sold_at' => Carbon::parse($validated['sold_at'], 'Africa/Nairobi')->utc(),
+                ]);
             }
 
             DB::commit();

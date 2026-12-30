@@ -46,6 +46,12 @@ class OrderRequest extends FormRequest
             'cart_items.*.quantity' => 'required|numeric|min:1',
             
             'user_id' => 'nullable|integer|exists:users,id',
+
+            'sold_at' => [
+                'nullable',
+                'date',
+                'before_or_equal:now',   // optional: can't sell in the future
+            ],
         ];
     }
 }

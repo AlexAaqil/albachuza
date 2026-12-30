@@ -46,6 +46,7 @@ class OrderResource extends JsonResource
             'delivery_status_label' => $this->delivery_status ? $this->delivery_status->label() : null,
             'notes' => $this->notes,
             'sold_at' => $this->sold_at?->setTimezone('Africa/Nairobi')->format('d-m-Y H:i'),
+            'sold_at_input'  => $this->sold_at?->setTimezone('Africa/Nairobi')->format('Y-m-d\TH:i'),
             'payments' => $this->payments,
             'order_items' => $this->orderItems,
             'order_statuses' => $this->orderStatuses,
